@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head th:replace="~{fragments/head :: commonHead('MediApp')}"></head> <!-- Remember to change hte title in commonHead-->
+<body th:replace="~{fragments/body :: bodyOutline}">
+<th:block th:fragment="mainContent">
+    <h1 class="govuk-heading-xl">An Error Occurred</h1>
+    <h2 class="govuk-heading-l">Status code: <span th:text="${statusCode}">Could not retrieve</span></h2>
+    <h2 class="govuk-heading-l">Message: <span th:text="${errorMessage}">Could not retrieve</span></h2>
+</div>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<head th:replace="~{fragments/head :: commonHead('Appointments')}"></head>
+<body th:replace="~{fragments/body :: bodyOutline}">
+<th:block th:fragment="mainContent">
+    <div class="govuk-heading-xl">
+        <p>Appointments</p>
+    </div>
+    <form class="govuk-form-group">
+        <div class="govuk-form-group">
+            <fieldset class="govuk-fieldset" role="group" id="status-options">
+                <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
+                    <h1 class="govuk-fieldset__heading">
+                        What appointment are you looking for?
+                    </h1>
+                    <div id="checkbox-filter-hint" class="govuk-hint" >
+                        Having none checked will search for all criteria.
+                    </div>
+                </legend>
+                <div id="status-hint" class="govuk-hint">
+                    Select all you want to view
+                </div>
+                <div class="govuk-checkboxes" data-module="govuk-checkboxes">
+                    <div class="govuk-checkboxes__item">
+                        <input class="govuk-checkboxes__input" id="scheduled-cb" name="appointmentStatus" type="checkbox" value="SCHEDULED" checked>
+                        <label class="govuk-label govuk-checkboxes__label" for="scheduled-cb">
+                            Scheduled Appointments
+                        </label>
+                    </div>
+
+                    <div class="govuk-checkboxes__item">
+                        <input class="govuk-checkboxes__input" id="fulfilled-cb" name="appointmentStatus" type="checkbox" value="FULFILLED">
+                        <label class="govuk-label govuk-checkboxes__label" for="fulfilled-cb">
+                            Attended Appointments
+                        </label>
+                    </div>
+
+                    <div class="govuk-checkboxes__item">
+                        <input class="govuk-checkboxes__input" id="cancelled-cb" name="appointmentStatus" type="checkbox" value="CANCELLED">
+                        <label class="govuk-label govuk-checkboxes__label" for="cancelled-cb">
+                            Cancelled Appointments
+                        </label>
+                    </div>
+
+                    <div class="govuk-checkboxes__item">
+                        <input class="govuk-checkboxes__input" id="dna-cb" name="appointmentStatus" type="checkbox" value="DID_NOT_ATTEND">
+                        <label class="govuk-label govuk-checkboxes__label" for="dna-cb">
+                            Appointments Not Attended
+                        </label>
+                    </div>
+
+                    <div class="govuk-checkboxes__item">
+                        <input class="govuk-checkboxes__input" id="rescheduled-cb" name="appointmentStatus" type="checkbox" value="RESCHEDULED">
+                        <label class="govuk-label govuk-checkboxes__label" for="rescheduled-cb">
+                            Rescheduled Appointments
+                        </label>
+                    </div>
+
+                    <div class="govuk-checkboxes__item">
+                        <input class="govuk-checkboxes__input" id="reschedulerequested-cb" name="appointmentStatus" type="checkbox" value="RESCHEDULE_REQUESTED">
+                        <label class="govuk-label govuk-checkboxes__label" for="reschedulerequested-cb">
+                            Reschedule Requested
+                        </label>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+        <div class="govuk-form-group">
+            <fieldset class="govuk-fieldset" role="group">
+                <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
+                    <h1 class="govuk-fieldset__heading">
+                        What is the start date for the appointment you are looking for?
+                    </h1>
+                </legend>
+                <div id="start-date-hint" class="govuk-hint" >
+                    For example, 14 10 2023 (leave blank for no start date)
+                </div>
+                <div class="govuk-date-input" id="start-date">
+                    <div class="govuk-date-input__item">
+                        <div class="govuk-form-group">
+                            <label class="govuk-label govuk-date-input__label" for="start-date-day">
+                                Day
+                            </label>
+                            <input class="govuk-input govuk-date-input__input govuk-input--width-2" id="start-date-day" name="start-date-day" type="text" inputmode="numeric" aria-describedby="start-date-hint">
+                        </div>
+                    </div>
+                    <div class="govuk-date-input__item">
+                        <div class="govuk-form-group">
+                            <label class="govuk-label govuk-date-input__label" for="start-date-month">
+                                Month
+                            </label>
+                            <input class="govuk-input govuk-date-input__input govuk-input--width-2" id="start-date-month" name="start-date-month" type="text" inputmode="numeric" aria-describedby="start-date-hint">
+                        </div>
+                    </div>
+                    <div class="govuk-date-input__item">
+                        <div class="govuk-form-group">
+                            <label class="govuk-label govuk-date-input__label" for="start-date-year">
+                                Year
+                            </label>
+                            <input class="govuk-input govuk-date-input__input govuk-input--width-4" id="start-date-year" name="start-date-year" type="text" inputmode="numeric" aria-describedby="start-date-hint">
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+        <div class="govuk-form-group">
+            <fieldset class="govuk-fieldset" role="group">
+                <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
+                    <h1 class="govuk-fieldset__heading">
+                        What is the end date for the appointment you are looking for?
+                    </h1>
+                </legend>
+                <div id="end-date-hint" class="govuk-hint">
+                    For example, 20 12 2024 (leave empty for no end date)
+                </div>
+                <div class="govuk-date-input" id="end-date">
+                    <div class="govuk-date-input__item">
+                        <div class="govuk-form-group">
+                            <label class="govuk-label govuk-date-input__label" for="end-date-day">
+                                Day
+                            </label>
+                            <input class="govuk-input govuk-date-input__input govuk-input--width-2" id="end-date-day" name="end-date-day" type="text"  inputmode="numeric" aria-describedby="end-date-hint">
+                        </div>
+                    </div>
+                    <div class="govuk-date-input__item">
+                        <div class="govuk-form-group">
+                            <label class="govuk-label govuk-date-input__label" for="end-date-month">
+                                Month
+                            </label>
+                            <input class="govuk-input govuk-date-input__input govuk-input--width-2" id="end-date-month" name="end-date-month" type="text" inputmode="numeric" aria-describedby="end-date-hint">
+                        </div>
+                    </div>
+                    <div class="govuk-date-input__item">
+                        <div class="govuk-form-group">
+                            <label class="govuk-label govuk-date-input__label" for="end-date-year">
+                                Year
+                            </label>
+                            <input class="govuk-input govuk-date-input__input govuk-input--width-4" id="end-date-year" name="end-date-year" type="text" inputmode="numeric" aria-describedby="end-date-hint">
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+        <div class="govuk-form-group">
+            <button class="govuk-button" data-module="govuk-button" type="submit" id="search-button">
+                Search
+            </button>
+        </div>
+    </form>
+
+    <div class="govuk-body" id="rescheduled-cards" hidden><!--reschedule cards go here if button in title of card is pressed-->
+        <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+    </div>
+
+    <div class="govuk-body">
+        <h2 class="govuk-label--l">Search Results</h2>
+        <p id="searching-confirmation">No search performed yet.</p>
+    </div>
+
+    <div id="appointment-container" class="scroll-box govuk-body"  style="max-height: calc(100vh - 100px); overflow-y: auto;">
+
+    </div>
+
+
+    <script src="/js/appointment.js" type="module"></script>
+
+</th:block>

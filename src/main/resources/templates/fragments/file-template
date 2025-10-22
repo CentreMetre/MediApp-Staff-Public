@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+<head th:replace="~{fragments/head :: commonHead('MediApp')}"></head> <!-- Remember to change hte title in commonHead-->
+<body th:replace="~{fragments/body :: bodyOutline}">
+    <th:block th:fragment="mainContent">
+        <!-- Your code here -->
+    </th:block>
+</body>
+</html>
+
+<!-- not for prod, used to copy paste the template into other pages. Remember to change hte title in commonHead-->

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head th:replace="~{fragments/head :: commonHead('MediApp Patient Login')}">
+<body th:replace="~{fragments/body :: bodyOutline}">
+<th:block th:fragment="mainContent">
+    <h1 class="govuk-heading-xl">Login</h1>
+
+    <div class="govuk-error-message" id="backend-error-message">
+        <p th:if="${param.error != null and param.error.contains('badCredentials')}">Incorrect credentials. Please try again.</p>
+        <p th:if="${param.error != null and param.error.contains('noAuthentication')}">You need to log in before you can do that.</p>
+<!--        <p th:if="${param.error != null}" th:text="${param.error}"></p> &lt;!&ndash;Uncaught errors in ?error= &ndash;&gt;-->
+    </div>
+
+    <form id="login-form" method="post" th:action="@{/auth/login}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+        <div class="govuk-form-group" id="email-group">
+            <label class="govuk-label" for="email-input">
+                Email Address
+            </label>
+            <span id="email-error" class="govuk-error-message" style="display: none;">Email Address invalid.</span>
+            <input class="govuk-input" id="email-input" name="username" type="text" required>
+        </div>
+
+        <div class="govuk-form-group">
+            <div class="govuk-password-input" data-module="govuk-password-input">
+                <label class="govuk-label" for="password-input">
+                    Password
+                </label>
+                <div class="govuk-input__wrapper govuk-password-input__wrapper">
+                    <input class="govuk-input govuk-password-input__input govuk-js-password-input-input" id="password-input" name="password" type="password" spellcheck="false" autocomplete="current-password" autocapitalize="none" required>
+                    <button type="button" class="govuk-button govuk-button--secondary govuk-password-input__toggle govuk-js-password-input-toggle" data-module="govuk-button" aria-controls="password-input" aria-label="Show password">
+                        Show
+                    </button>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="govuk-button" data-module="govuk-button">Log In</button>
+    </form>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('login-form');
+            const emailInput = document.getElementById('email-input');
+            const emailError = document.getElementById('email-error');
+
+            const backendError = document.getElementById('backend-error-message');
+
+            backendError.style.display = 'none'; // Hide backend error message initially
+
+            const passwordInput = document.getElementById('password-input');
+
+            if (backendError)
+            {
+                backendError.style.display = 'block'; // Hide backend error message on form submission
+            }
+
+            // Create a span for password error message dynamically if not present:
+            let passwordError = document.getElementById('password-error');
+            if (!passwordError) {
+                passwordError = document.createElement('span');
+                passwordError.id = 'password-error';
+                passwordError.className = 'govuk-error-message';
+                passwordError.style.display = 'none';
+                passwordInput.parentNode.parentNode.appendChild(passwordError);
+            }
+            passwordError.textContent = 'Password is required.';
+
+            form.addEventListener('submit', function (e) {
+                const emailValue = emailInput.value.trim();
+                const passwordValue = passwordInput.value;
+
+
+
+                const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+                let formIsValid = true;
+
+                if (backendError) {
+                    backendError.style.display = 'none';
+                }
+
+                // Validate email
+                if (!emailPattern.test(emailValue)) {
+                    formIsValid = false;
+                    // Flash email error
+                    emailError.style.display = 'none';
+                    emailInput.classList.remove('govuk-input--error');
+                    setTimeout(() => {
+                        emailError.style.display = 'block';
+                        emailInput.classList.add('govuk-input--error');
+                    }, 100);
+                } else {
+                    emailError.style.display = 'none';
+                    emailInput.classList.remove('govuk-input--error');
+                }
+
+                // Validate password (not empty)
+                if (!passwordValue) {
+                    formIsValid = false;
+                    // Flash password error
+                    passwordError.style.display = 'none';
+                    passwordInput.classList.remove('govuk-input--error');
+                    setTimeout(() => {
+                        passwordError.style.display = 'block';
+                        passwordInput.classList.add('govuk-input--error');
+                    }, 100);
+                } else {
+                    passwordError.style.display = 'none';
+                    passwordInput.classList.remove('govuk-input--error');
+                }
+
+                if (!formIsValid) {
+                    e.preventDefault();
+                }
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('login-form');
+            const emailInput = document.getElementById('email-input');
+            const emailError = document.getElementById('email-error');
+            const emailGroup = document.getElementById('email-group');
+
+            form.addEventListener('submit', function (e) {
+                const emailValue = emailInput.value.trim();
+                const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+                let formIsValid = true;
+
+                if (!emailPattern.test(emailValue)) {
+                    formIsValid = false;
+
+                    // Flash email error
+                    emailError.style.display = 'none';
+                    emailInput.classList.remove('govuk-input--error');
+                    emailGroup.classList.remove('govuk-form-group--error');
+
+                    setTimeout(() => {
+                        emailError.style.display = 'block';
+                        emailInput.classList.add('govuk-input--error');
+                        emailGroup.classList.add('govuk-form-group--error');
+                    }, 100);
+                } else {
+                    emailError.style.display = 'none';
+                    emailInput.classList.remove('govuk-input--error');
+                    emailGroup.classList.remove('govuk-form-group--error');
+                }
+
+                if (!formIsValid) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head th:replace="~{fragments/head :: commonHead('Are you sure?')}"></head> <!-- Remember to change hte title in commonHead-->
+<body th:replace="~{fragments/body :: bodyOutline}">
+<th:block th:fragment="mainContent">
+    <div id="model" data-appointment-id="${appointmentId}" data-back-url="${backUrl}" data-action="${action}" hidden></div>
+    <a th:href="${backUrl ?: '/appointment'}" class="govuk-back-link">Back</a>
+    <h1 th:text="${action != null} ? 'Are you sure you want to ' + ${action} + ' your appointment?' : 'Are you sure?'" class="govuk-heading-l">Are you sure?</h1>
+
+    <p class="govuk-label" th:text="${message}"></p>
+    <div class="govuk-body" id="data-to-confirm">
+
+    </div>
+
+    <form class="govuk-form-group" type="submit" id="submit-buttons">
+        <input type="hidden" name="_csrf" id="csrf-input">
+        <div class="govuk-form-group">
+            <fieldset class="govuk-fieldset" id="radio">
+                <div class="govuk-radios__item">
+                    <input class="govuk-radios__input" id="negative" name="confirmation" type="radio" value="no">
+                    <label class="govuk-label govuk-radios__label" for="negative">No, I've changed my mind</label>
+                </div>
+                <div class="govuk-radios__item">
+                    <input class="govuk-radios__input" id="affirmative" name="confirmation" type="radio" value="yes">
+                    <label class="govuk-label govuk-radios__label" for="affirmative">Yes, <span th:text="${action}"></span> the appointment</label>
+                </div>
+            </fieldset>
+        </div>
+        <div class="govuk-form-group">
+            <fieldset class="govuk-fieldset">
+                <div class="govuk-button-group">
+                    <button class="govuk-button--secondary govuk-button" type="button" onclick="window.location.href=`${backUrl}`" data-module="govuk-button">No, I want to go back</button>
+                    <button class="govuk-button" type="submit" data-module="govuk-button" id="affirmative-button" disabled>Yes, <span th:text="${action}"></span> the appointment</button>
+                </div>
+            </fieldset>
+        </div>
+    </form>
+    <form id="post-redirect-form" action="/post-proxy/appointment/confirmed" method="POST" style="display: none;">
+        <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+        <input type="hidden" name="appointmentId" id="hidden-appointment-id">
+        <input type="hidden" name="action" id="hidden-action">
+    </form>
+
+    <!--    <script src="/js/appointment-card.js" type="module"></script>-->
+
+    <script type="module" th:inline="javascript">
+        import {buildAppointmentCard, getCookie} from "/js/appointment-card.js";
+        import {startSearchingAnimation} from "/js/appointment-utils.js";
+
+        const appointmentId = /*[[${appointmentId}]]*/ 'error';
+        const backUrl = /*[[${backUrl}]]*/ '/appointments';
+        const action = /*[[${action}]]*/ 'cancel';
+
+        document.addEventListener('DOMContentLoaded', function()
+        {
+            console.log('Appointment ID: ', appointmentId);
+            console.log('Back URL: ', backUrl);
+            console.log('Action: ', action);
+
+            document.getElementById('csrf-input').value = getCookie('XSRF-TOKEN'); // Set the CSRF token in the form for non GET requests
+
+            // Enable the affirmative button only when the affirmative radio is checked. Redundant, but safe.
+            document.getElementById('affirmative-button').disabled = true;
+            // if (appointmentId === 'error') {
+            //     console.error('Appointment ID is not set correctly.');
+            //     return
+            // }
+
+            loadRadioButtons();
+            loadDataBox();
+            loadButtons();
+        })
+
+        async function loadDataBox()
+        {
+            const dataBoxId = 'data-to-confirm';
+            const dataBox = document.getElementById(dataBoxId);
+
+            const searchAnim = startSearchingAnimation(dataBoxId);
+
+            let response;
+            try
+            {
+                response = await fetch(`/api/appointments/${appointmentId}`)
+                clearInterval(searchAnim);
+                if (!response.ok)
+                {
+                    throw new Error(`Status: ${response.status}`)
+                }
+                const appointmentData = await response.json();
+                dataBox.append(buildAppointmentCard(appointmentData));
+            }
+            catch (e)
+            {
+                clearInterval(searchAnim);
+                console.error('Error fetching appointment ID:', e);
+                displayErrorDataBox(e.message, '');
+                return;
+            }
+        }
+
+        function createGovParagraph()
+        {
+            const p = document.createElement('p');
+            p.className = 'govuk-body';
+            return p;
+        }
+
+        function displayErrorDataBox(message, code)
+        {
+            const dataBox = document.getElementById('data-to-confirm');
+
+            const genericErrorText = dataBox.appendChild(createGovParagraph())
+            genericErrorText.textContent = 'Error: Could not fetch appointment details.';
+
+            const codeView = dataBox.appendChild(createGovParagraph())
+            codeView.textContent = code;
+
+            const statusTextView = dataBox.appendChild(createGovParagraph())
+            statusTextView.textContent = message
+        }
+
+        function loadRadioButtons()
+        {
+            const affirmativeRadio = document.getElementById('affirmative');
+            const negativeRadio = document.getElementById('negative');
+
+            affirmativeRadio.addEventListener('change', function() {
+                document.getElementById('affirmative-button').disabled = !this.checked;
+            });
+
+            negativeRadio.addEventListener('change', function() {
+                document.getElementById('affirmative-button').disabled = true;
+            });
+        }
+
+        function loadButtons()
+        {
+            const affirmativeButton = document.getElementById('affirmative-button');
+            affirmativeButton.addEventListener('click', function(event) {
+                event.preventDefault(); // Prevent the default form submission
+                const affirmativeRadio = document.getElementById('affirmative');
+                if (affirmativeRadio.checked) {
+                    requestAppointmentPatch(appointmentId);
+                } else {
+                    console.warn('Affirmative radio is not checked, button click ignored.');
+                }
+            });
+        }
+
+        document.getElementById("submit-buttons").addEventListener('submit', (event) =>
+        {
+        event.preventDefault();
+
+        requestAppointmentPatch()
+
+        })
+
+        async function requestAppointmentPatch()
+        {
+            const xsrf = getCookie('XSRF-TOKEN'); // Ensure the CSRF token is set in cookies
+            const response = await fetch(`/api/appointments/${appointmentId}/${action}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-XSRF-TOKEN': xsrf // Include the CSRF token in the request headers
+                },
+                credentials: 'same-origin' // ensure cookies are sent with the request
+            })
+
+            if (!response.ok) {
+                console.error('Error cancelling appointment:', response.statusText);
+                throw new Error(`Failed to cancel appointment: ${response.statusText}`);
+            }
+
+            const body = new URLSearchParams();
+            body.append('appointmentId', appointmentId);
+            body.append('action', action);
+
+            // Set form values
+            document.getElementById('hidden-appointment-id').value = appointmentId;
+            document.getElementById('hidden-action').value = action;
+
+            // Submit the form — this is a real browser POST, so flash attributes will work
+            document.getElementById('post-redirect-form').submit();
+
+            // const confirmationPage = await fetch("/post-proxy/appointment/confirmed",
+            // {
+            //     method: 'POST',
+            //     headers: {
+            //         'Content-Type': 'application/x-www-form-urlencoded',
+            //         'X-XSRF-TOKEN': xsrf // Include the CSRF token in the request headers
+            //     },
+            //     credentials: 'same-origin', // ensure cookies are sent with the request
+            //     body: body.toString()
+            // });
+        }
+    </script>
+</th:block>
+</body>
+</html>
